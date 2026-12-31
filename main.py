@@ -3,6 +3,26 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from ollama import Client
 
+
+import json
+import time
+from pathlib import Path
+
+SESSION_FILE = Path(__file__).with_name("sessions.txt")
+SESSION_TTL = 8 * 60 * 60  # 8 hours
+
+
+def load_sessions():
+    if not SESSION_FILE.exists():
+        return {}
+    return json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+
+
+def save_sessions(sessions):
+    SESSION_FILE.write_text(json.dumps(sessions, indent=2), encoding="utf-8",)
+
+
+
 app = FastAPI()
 ollama_client = Client(host="http://127.0.0.1:11434")
 
@@ -22,6 +42,7 @@ TOOLS = {"get_local_time": get_local_time}
 
 
 class PromptRequest(BaseModel):
+    session_id: str
     prompt: str
 
 
@@ -41,7 +62,19 @@ def ask(body: PromptRequest):
     if not tool_calls:
         return {"reply": msg.get("content", "")}
 
-    messages.append(msg)
+    """messages.append(msg)"""
+
+    sessions = load_sessions()
+    session = sessions.get(body.session_id)
+    now = time.time()
+
+    if session is None or now - session["last_seen"] >= SESSION_TTL:
+        messages = []
+    else:
+        messages = session["messages"]
+
+    messages.append({"role": "user", "content": body.prompt})
+
     for call in tool_calls:
         fn_name = call["function"]["name"]
         fn_args = call["function"].get("arguments") or {}
@@ -54,4 +87,12 @@ def ask(body: PromptRequest):
         messages=messages,
         options=OPTIONS,
     )
-    return {"reply": final["message"].get("content", "")}
+    final_msg = final["message"]
+    messages.append(final_msg)
+    sessions[body.session_id] = {
+        "messages": messages,
+        "last_seen": time.time(),
+    }
+    save_sessions(sessions)
+    return {"reply": final_msg.get("content", "")}
+    
