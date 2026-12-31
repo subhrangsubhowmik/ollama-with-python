@@ -7,6 +7,8 @@ from fastapi import FastAPI
 from ollama import Client
 from pydantic import BaseModel
 
+from chat_logger import ChatLogger
+
 
 # Store sessions in a file beside this server script.
 SESSION_FILE = Path(__file__).with_name("sessions.txt")
@@ -15,6 +17,7 @@ SESSION_TTL = 8 * 60 * 60  # Keep session history for eight hours.
 # Initialize the FastAPI application and Ollama client.
 app = FastAPI()
 ollama_client = Client(host="http://127.0.0.1:11434")
+chat_logger = ChatLogger()
 
 # Limit context and output length for faster local responses.
 OPTIONS = {
@@ -62,9 +65,20 @@ def ask(body: PromptRequest) -> dict:
     else:
         messages = session["messages"]
 
+    # Count earlier messages before appending this request's prompt.
+    history_count = len(messages)
+
     # Append the user's message before sending it to Ollama.
     messages.append({"role": "user", "content": body.prompt})
     print(f"[1] Received prompt: {body.prompt!r}", flush=True)
+
+
+    # Log request settings without writing the user's prompt to the log.
+    chat_logger.log_request(
+        model="qwen2.5:0.5b",
+        options=OPTIONS,
+        history_messages=history_count,
+    )
 
     # Make the initial model request.
     first = ollama_client.chat(
@@ -73,12 +87,25 @@ def ask(body: PromptRequest) -> dict:
         tools=list(TOOLS.values()),
         options=OPTIONS,
     )
+
+    chat_logger.log_response("initial_call", first)
+
     first_message = first["message"]
     tool_calls = first_message.get("tool_calls") or []
+
+    chat_logger.log_tool_calls(tool_calls)
+
+
+    # Track the kinds of context provided to the model, not its private reasoning.
+    context_sources = ["current_user_prompt"]
+    if history_count:
+        context_sources.append("conversation_history")
+
 
     # Return directly when the model does not request a tool.
     if not tool_calls:
         content = first_message.get("content", "")
+        chat_logger.log_context_sources(context_sources)
         messages.append({"role": "assistant", "content": content})
         sessions[body.session_id] = {
             "messages": messages,
@@ -97,6 +124,7 @@ def ask(body: PromptRequest) -> dict:
         fn = TOOLS.get(fn_name)
         result = str(fn(**fn_args)) if fn else f"Unknown tool: {fn_name}"
         messages.append({"role": "tool", "content": result})
+        context_sources.append(f"tool_result:{fn_name}")
 
     # Request the final response after tool execution.
     final = ollama_client.chat(
@@ -104,6 +132,13 @@ def ask(body: PromptRequest) -> dict:
         messages=messages,
         options=OPTIONS,
     )
+ 
+    #final call response
+    chat_logger.log_response("final_call", final)
+    chat_logger.log_context_sources(context_sources)
+
+
+    #Getting final response with all segments
     final_message = final["message"]
     content = final_message.get("content", "")
     role = final_message.get("role", "assistant")
