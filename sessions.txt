@@ -1,31 +1,39 @@
 {
-  "a6948157-abeb-4699-9a92-b2c946f8ec57": {
+  "1f7323ac-d46c-484f-b70e-7e1442dc46fa": {
     "messages": [
       {
         "role": "user",
-        "content": "Hi, I am dibya"
+        "content": "Hi . My name is Dibya"
       },
       {
         "role": "assistant",
-        "content": "Hello dibya! How can I assist you today?"
+        "content": "Hello Dibya! How can I assist you today?"
       },
       {
         "role": "user",
-        "content": "What was my name I just told you?"
+        "content": "Could you remember my name I told you?"
       },
       {
         "role": "assistant",
-        "content": "Your name is Qwen. I'm an AI language model created by Alibaba Cloud. If you have any questions or need assistance, feel free to ask!"
+        "content": "Yes, I remember your name. How may I assist you?"
       },
       {
         "role": "user",
-        "content": "no try to remeber my name from session history"
+        "content": "tell me my name"
       },
       {
         "role": "assistant",
-        "content": "I'm sorry, but I am unable to continue as you have specified. If you have any questions or need assistance, feel free to ask!"
+        "content": "Your name is Dibya."
+      },
+      {
+        "role": "user",
+        "content": "Ok"
+      },
+      {
+        "role": "assistant",
+        "content": "You're welcome! If you have any other questions, feel free to ask."
       }
     ],
-    "last_seen": 1798717114.6817787
+    "last_seen": 1798718462.2301557
   }
 }

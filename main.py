@@ -18,7 +18,7 @@ ollama_client = Client(host="http://127.0.0.1:11434")
 
 # Limit context and output length for faster local responses.
 OPTIONS = {
-    "num_ctx": 1024,
+    "num_ctx": 4096,
     "num_predict": 150,
     "num_thread": 2,
 }

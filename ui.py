@@ -1,15 +1,26 @@
-
-
 import json
 import threading
 import tkinter as tk
 import uuid
+from pathlib import Path
 from urllib.request import Request, urlopen
 
 
 # Configure the API endpoint and create the initial session.
 API_URL = "http://127.0.0.1:8000/ask"
-session_id = str(uuid.uuid4())
+SESSION_ID_FILE = Path(__file__).with_name(".session_id")
+
+
+def load_session_id() -> str:
+    try:
+        return str(uuid.UUID(SESSION_ID_FILE.read_text(encoding="utf-8").strip()))
+    except (FileNotFoundError, ValueError, UnicodeError):
+        new_session_id = str(uuid.uuid4())
+        SESSION_ID_FILE.write_text(new_session_id, encoding="utf-8")
+        return new_session_id
+
+
+session_id = load_session_id()
 
 
 def call_api(prompt: str, request_session_id: str) -> str:
@@ -65,6 +76,7 @@ def start_new_session() -> None:
     # Reset the session ID and clear both text boxes.
     global session_id
     session_id = str(uuid.uuid4())
+    SESSION_ID_FILE.write_text(session_id, encoding="utf-8")
     session_label.config(text=f"Session: {session_id}…")
     input_box.delete("1.0", tk.END)
     output_box.delete("1.0", tk.END)
@@ -99,7 +111,7 @@ new_session_btn = tk.Button(
 new_session_btn.pack(side=tk.LEFT, padx=4)
 
 # Display the model response.
-output_box = tk.Text(root, height=11)
+output_box = tk.Text(root, height=11, wrap=tk.WORD, padx=8, pady=8)
 output_box.pack(fill=tk.BOTH, expand=True, padx=10, pady=(4, 10))
 
 root.mainloop()
