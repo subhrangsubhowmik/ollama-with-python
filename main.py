@@ -88,7 +88,11 @@ def ask(body: PromptRequest):
         options=OPTIONS,
     )
     final_msg = final["message"]
-    messages.append(final_msg)
+    final_msg = final["message"]
+    content = final_msg.get("content", "") if isinstance(final_msg, dict) else (final_msg.content or "")
+    role = final_msg.get("role", "assistant") if isinstance(final_msg, dict) else (final_msg.role or "assistant")
+    messages.append({"role": role, "content": content})
+
     sessions[body.session_id] = {
         "messages": messages,
         "last_seen": time.time(),
