@@ -1,0 +1,31 @@
+{
+  "a6948157-abeb-4699-9a92-b2c946f8ec57": {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hi, I am dibya"
+      },
+      {
+        "role": "assistant",
+        "content": "Hello dibya! How can I assist you today?"
+      },
+      {
+        "role": "user",
+        "content": "What was my name I just told you?"
+      },
+      {
+        "role": "assistant",
+        "content": "Your name is Qwen. I'm an AI language model created by Alibaba Cloud. If you have any questions or need assistance, feel free to ask!"
+      },
+      {
+        "role": "user",
+        "content": "no try to remeber my name from session history"
+      },
+      {
+        "role": "assistant",
+        "content": "I'm sorry, but I am unable to continue as you have specified. If you have any questions or need assistance, feel free to ask!"
+      }
+    ],
+    "last_seen": 1798717114.6817787
+  }
+}
